@@ -170,7 +170,62 @@
     </tbody>
   </table>
 
-  <h2 id="s8">怎么选：三个判断问题</h2>
+  <h2 id="s7b">附录：可用引擎全览</h2>
+
+  <p>上面按路线分，这里按引擎列一遍，方便直接挑工具。</p>
+
+  <table>
+    <thead>
+      <tr><th>引擎</th><th>类型</th><th>Star</th><th>特点</th><th>依赖</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Remotion</td><td>React + 浏览器</td><td>77.7k</td><td>生态最大，真补间</td><td>Node</td></tr>
+      <tr><td>Manim</td><td>Python + LaTeX</td><td>43.5k</td><td>数学动画最强</td><td>LaTeX</td></tr>
+      <tr><td>Motion Canvas</td><td>TS + Canvas</td><td>20.8k</td><td>动画优先</td><td>Node</td></tr>
+      <tr><td>Cairo</td><td>C 库 + Python 绑定</td><td>—</td><td>矢量精度高、快</td><td>pycairo</td></tr>
+      <tr><td>Skia</td><td>Google 2D 引擎</td><td>—</td><td>抗锯齿最好（Chrome 同款）</td><td>skia-python</td></tr>
+      <tr><td>Pillow</td><td>Python 图像库</td><td>—</td><td>通用，但无补间</td><td>无</td></tr>
+      <tr><td>matplotlib.animation</td><td>Python 图表</td><td>—</td><td>数据动画专用</td><td>numpy</td></tr>
+      <tr><td>Blender</td><td>3D 物理渲染</td><td>—</td><td>效果天花板</td><td>独立显卡</td></tr>
+    </tbody>
+  </table>
+
+  <p>同一条路线里换引擎，效果差别可能比换模型还大。下面这条经验值得记住。</p>
+
+  <h3>为什么同样的模型，效果差三倍</h3>
+
+  <p>我做过一组对比：同一个 skill、同一个模型，一个用 Pillow，一个用 Cairo，出来的片子观感差一整个档次。原因只有三条。</p>
+
+  <ul>
+    <li><strong>引擎选择</strong>：Cairo 是抗锯齿矢量引擎，圆环弧线平滑；Pillow 是位图绘制，大圆边缘有锯齿</li>
+    <li><strong>工程封装</strong>：Cairo 版自带 <code>render.py</code>，把帧序列喂给 FFmpeg 的命令行、偶数尺寸校验、局部渲染、QA 报告全包了；Pillow 版要自己拼命令，出错点多</li>
+    <li><strong>验证闭环</strong>：好的实现会量化自检——平均运动量、卡住帧占比、首尾帧像素差。同一段素材，运动量从 0.40 提到 0.99，观感的差别是"PPT 换页"和"真动画"</li>
+  </ul>
+
+  <blockquote>模型只决定"能不能写出来"，引擎和工程化程度决定"写出来的是什么水平"。所以别急着换模型，先看看工具链是不是选弱了。</blockquote>
+
+  <h2 id="s7c">附录：配音与音效</h2>
+
+  <p>画面之外，音频决定成片的完成度。默认应该带声音，无声版只能算半成品。</p>
+
+  <table>
+    <thead>
+      <tr><th>方案</th><th>成本</th><th>质量</th><th>离线</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>macOS <code>say</code>（含 Tingting 等中文音色）</td><td>免费</td><td>机械</td><td>是</td></tr>
+      <tr><td>Piper（下载 60MB 中文模型）</td><td>免费</td><td>好</td><td>是</td></tr>
+      <tr><td>edge-tts（微软神经 TTS）</td><td>免费</td><td>自然</td><td>否</td></tr>
+      <tr><td>剪映 AI 配音</td><td>免费</td><td>自然</td><td>否</td></tr>
+      <tr><td>豆包 TTS / ElevenLabs</td><td>付费</td><td>最好</td><td>否</td></tr>
+    </tbody>
+  </table>
+
+  <p>音效不用另外找。像 huashu-design 这类 skill 自带一套分类音效（container / impact / transition / ui 等，共三十多个），按时间轴摆放即可。背景音乐可以用 AI 生成，也可以用 CC0 素材库。</p>
+
+  <p>解说驱动的长视频要换个顺序：<strong>先写解说稿，再让画面跟着语音走</strong>。反过来的话，画面节奏会和人声对不上，最后只能硬凑。</p>
+
+  <h2 id="s7d">怎么选：三个判断问题</h2>
 
   <p><strong>第一问：画面主体是什么？</strong></p>
   <p>公式和坐标系 → Manim。文字、图形、界面、数据 → 前端动画或逐帧绘图。真实 3D 物体 → Blender。这一问基本就定了一半。</p>
@@ -208,7 +263,9 @@
   <a href="#s5">四、Motion Canvas</a>
   <a href="#s6">五、Blender 3D</a>
   <a href="#s7">横向对比</a>
-  <a href="#s8">怎么选</a>
+  <a href="#s7b">引擎全览</a>
+  <a href="#s7c">配音与音效</a>
+  <a href="#s7d">怎么选</a>
   <a href="#s9">模型扮演什么角色</a>
 </aside>
 
