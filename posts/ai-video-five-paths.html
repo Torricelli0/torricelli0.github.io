@@ -103,7 +103,25 @@
   <h3>代表项目与 skill</h3>
   <p><strong>video-claude</strong>（100 stars）用的是 pycairo + numpy + FFmpeg，它的亮点不在引擎而在<strong>设计规范</strong>——13 种画风的选择表，加上 6 条硬性规矩：每期一个新世界、一秒认出主题、不画卡通人和机器人、字做得像真东西、片子要有弧线、物理道具用真 3D。这些规矩比代码值钱。</p>
 
-  <p><strong>code-science-video</strong> skill 走的就是这条路线，默认工具链是 Pillow + FFmpeg。它的方法论值得记住：公式驱动、可复现、逐帧验收（渲染后抽帧检查文字有没有超框）。</p>
+  <p><strong>code-science-video</strong> skill 走的就是这条路线。但同样是这个 skill，实现在两个层面差得很远，值得单独说。</p>
+
+  <h3>同一个 skill，两种实现差多少</h3>
+  <p>这个 skill 里写明了接口约定：场景模块要提供 <code>W</code>、<code>H</code>、<code>FPS</code>、<code>DURATION</code> 和 <code>render_frame(t)</code>，返回某一时刻的画面。接口一样，但底层引擎可以换。</p>
+
+  <p><strong>Pillow 版</strong>：<code>render_frame(t)</code> 返回 PIL Image，自己拼 FFmpeg 命令行，自己抽帧验证。能跑通，但抗锯齿粗糙、弧线容易出锯齿，验证也靠临时脚本。</p>
+
+  <p><strong>Cairo 版</strong>：<code>render_frame(t)</code> 返回 Cairo surface，用 skill 自带的 <code>scripts/render.py</code> 逐帧喂给 FFmpeg 的 stdin。这个脚本顺手处理了偶数尺寸校验、局部渲染、<code>qa/</code> 报告输出——一行 ffmpeg 命令都不用自己写。</p>
+
+  <p>差距体现在三处：</p>
+  <ul>
+    <li><strong>矢量精度</strong>：Cairo 是抗锯齿矢量引擎，圆环和曲率比 Pillow 平滑一个档次</li>
+    <li><strong>工程封装</strong>：<code>render.py</code> 把编码细节全包了，出错点少</li>
+    <li><strong>验证闭环</strong>：方法论要求先渲静帧、再出局部短片、最后渲全片，验收时用 <code>ffprobe</code> 读参数、用 <code>ffmpeg -f null</code> 完整解码一遍、再抽首尾帧算像素差验证循环接缝</li>
+  </ul>
+
+  <blockquote>同样的模型、同样的 skill，效果能差三倍，差别就在这里——不在模型，在<strong>引擎选择和工程化程度</strong>。skill 决定「按什么标准执行」，模型只决定「能不能写出来」。</blockquote>
+
+  <p>这也解释了另一个常见困惑：为什么别人用 AI 做的视频「像作品」，自己做的「像幻灯片」。多数时候不是模型不够强，是选了弱引擎、又跳过了验证环节。</p>
 
   <h2 id="s5">路线四：Remotion 式但更底层（Motion Canvas）</h2>
 
